@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6b2f22"><meta name="description" content="SchoolTrack EAPIHS local school inventory">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-512.png"><link rel="stylesheet" href="style.css">
+<title>SchoolTrack EAPIHS</title>
+</head>
+<body>
+<div id="loadingScreen" class="loadingScreen"><div class="loaderBrand"><img src="icon-512.png" alt=""><strong>SchoolTrack <span>EAPIHS</span></strong></div><div class="loaderTrack"><i></i></div><small>Preparing your school inventory…</small></div>
+<section id="modeGate" class="modeGate">
+  <div class="gateCard">
+    <img src="icon-512.png" alt="SchoolTrack logo" class="gateLogo">
+    <div class="brand gateBrand">SchoolTrack <span class="schoolTag">EAPIHS</span></div>
+    <p class="sub">School Inventory System</p>
+    <h1>Choose your mode</h1>
+    <button id="guestMode" class="modeButton guestButton">👁️ Guest Mode <small>View inventory and availability</small></button>
+    <button id="adminMode" class="modeButton adminButton">🛠️ Admin Mode <small>Manage inventory and scan items</small></button>
+    <p class="warningNote">No account or password is used. Anyone who opens this app can choose Admin Mode. Use it only on a trusted device.</p>
+  </div>
+</section>
+<header>
+  <div class="brandLine"><img src="icon-512.png" alt="" class="smallLogo"><div><div class="brand">SchoolTrack <span class="schoolTag">EAPIHS</span></div><div class="sub">Local School Inventory</div></div></div>
+  <div class="headerTools"><span id="modeLabel" class="modePill">Guest</span><button id="modeSwitch" class="iconBtn" type="button">Switch Mode</button><button id="soundBtn" class="iconBtn" type="button" aria-label="Toggle sound">🔊</button><button id="themeBtn" class="iconBtn" type="button" aria-label="Toggle theme">🌙</button></div>
+</header>
+<main id="appMain" class="hidden">
+<section id="dashboard" class="page active">
+  <h1>Dashboard</h1>
+  <div class="stats"><div><b id="total">0</b><span>Total</span></div><div><b id="available">0</b><span>Available</span></div><div><b id="borrowed">0</b><span>Borrowed</span></div><div><b id="repair">0</b><span>Repair</span></div><div><b id="missing">0</b><span>Missing</span></div></div>
+  <div class="stockBox"><strong id="stockText">Ready for inventory</strong><span>Counts update when records are saved.</span></div>
+  <div class="quick"><button data-go="inventory">📦 Inventory</button><button data-go="scanner" class="adminOnly">📷 Scan Items</button><button data-go="add" class="adminOnly">➕ Add Item</button><button data-go="reports" class="adminOnly">📝 Reports</button><button data-go="history" class="adminOnly">🕘 History</button></div>
+  <p class="smallNote">Inventory is saved on this device/browser only. It does not automatically sync to other phones.</p>
+</section>
+<section id="inventory" class="page">
+  <div class="pageHead"><h1>Inventory</h1><button data-go="add" class="primary adminOnly">＋ Add Item</button></div>
+  <input id="search" class="search" placeholder="🔎 Search item, category, or location">
+  <div id="inventoryList"></div>
+</section>
+<section id="add" class="page">
+  <h1 id="formTitle">Add Inventory Item</h1>
+  <form id="itemForm">
+    <label>Item ID<input id="itemId" required placeholder="Example: FUR-001"></label>
+    <div class="formIntro"><span class="formIcon">＋</span><div><strong>Item details</strong><small>Choose a category to see only its matching school items.</small></div></div>
+    <label>Equipment Category<select id="category" required><option value="">Choose equipment category</option></select></label>
+    <label>Specific Item<select id="specific" required disabled><option value="">Choose a category first</option></select></label>
+    <input id="itemName" type="hidden" required>
+    <label>Quantity<input id="quantity" type="number" min="1" max="10000" value="1" required></label>
+    <label>Condition<select id="condition" required><option>Working</option><option>Needs Repair</option><option>Damaged</option></select></label>
+    <label>Location<select id="location" required><option>ICT Laboratory</option><option>Computer Room</option><option>Faculty Room</option><option>Office</option><option>Library</option><option>Storage Room</option><option>Classroom</option><option>Other</option></select></label>
+    <label>Person Responsible<select id="responsible" required><option>ICT Coordinator</option><option>Property Custodian</option><option>School Administrator</option><option>Teacher</option><option>ICT Staff</option><option>Other</option></select></label>
+    <label>Remarks<textarea id="remarks" placeholder="Optional notes"></textarea></label>
+    <div class="formActions"><button class="save" type="submit">💾 Save Item</button><button class="secondary" type="button" data-go="inventory">Cancel</button></div>
+  </form>
+</section>
+<section id="scanner" class="page">
+  <h1>Smart Item Scanner</h1>
+  <p class="sub">Scan supported school items from a photo. Choose the item type first so the scanner counts only matching objects.</p>
+  <div class="panel scannerPanel">
+    <label>Equipment category<select id="scanCategory"><option value="">Choose category</option></select></label>
+    <label>Specific item to scan<select id="scanItem" disabled><option value="">Choose a category first</option></select></label>
+    <label>Inventory location<select id="scanLocation"><option>ICT Laboratory</option><option>Computer Room</option><option>Faculty Room</option><option>Office</option><option>Library</option><option>Storage Room</option><option>Classroom</option><option>Gymnasium</option><option>Clinic</option><option>Other</option></select></label>
+    <label class="uploadLabel">Take a photo / Choose image<input id="scanPhoto" type="file" accept="image/*" capture="environment"></label>
+    <canvas id="scanPreview" class="scanPreview hidden" aria-label="Photo with detected object outlines"></canvas>
+    <div id="scanStatus" class="scanStatus">Choose a category and specific item, then take or upload a photo.</div>
+    <div class="scanCount"><span>Estimated visible count</span><strong id="detectedCount">—</strong></div>
+    <button id="confirmScan" class="save" type="button" disabled>Confirm and Add to Inventory</button>
+    <p class="smallNote">The built-in COCO-SSD model recognizes only certain everyday object classes, such as chairs, laptops, keyboards, mice, monitors/TVs, books, sports balls, rackets, baseball bats, bottles, scissors, backpacks, clocks, cups, bowls and remote controls. It cannot reliably recognize every school supply or tool (for example printers, routers, fans, brooms, hammers or microscopes). Counts are estimates; objects that overlap or are hidden may be missed. Always check the photo and confirm before saving.</p>
+  </div>
+</section>
+<section id="reports" class="page"><h1>Reports</h1><form id="reportForm"><label>Item<select id="reportItem"><option value="">Choose item</option></select></label><label>Issue / Report<textarea id="reportText" required placeholder="Describe the issue"></textarea></label><button class="save" type="submit">Submit Report</button></form><div id="reportsList"></div></section>
+<section id="history" class="page"><h1>History & Backup</h1><div id="historyList"></div><div class="panel"><button id="backupBtn" type="button">⬇️ Download Backup</button><label class="fileBtn">Restore Backup<input id="restoreFile" type="file" accept="application/json"></label><button id="csvBtn" type="button">📄 Export Inventory CSV</button><button id="clearBtn" class="danger" type="button">Clear All Inventory</button></div></section>
+</main>
+<nav id="bottomNav" class="hidden"><button data-go="dashboard">🏠<span>Home</span></button><button data-go="inventory">📦<span>Inventory</span></button><button data-go="scanner" class="adminOnly">📷<span>Scan</span></button><button data-go="add" class="adminOnly">➕<span>Add</span></button><button data-go="history" class="adminOnly">🕘<span>History</span></button></nav>
+<audio id="clickAudio" src="click.mp3" preload="auto"></audio>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}</script>
+</body></html>
